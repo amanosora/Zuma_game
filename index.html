@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Zuma Sanctuary</title>
+  <title>太陽神殿祖瑪</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@600;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -45,6 +45,7 @@
     #app {
       position: relative;
       width: 100%;
+      height: 100%;
       height: 100dvh;
       display: flex;
       align-items: center;
@@ -55,7 +56,7 @@
     .stage-container {
       position: relative;
       width: 100%;
-      max-width: 1320px;
+      max-width: 188vh;
       height: 100%;
       border-radius: 18px;
       overflow: hidden;
@@ -452,20 +453,6 @@
     .corner-gem.bl { bottom: 9px; left: 9px; }
     .corner-gem.br { bottom: 9px; right: 9px; }
 
-    .tablet-header {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .crest-badge {
-      width: 46px;
-      height: 46px;
-      flex-shrink: 0;
-      filter: drop-shadow(0 4px 10px rgba(246, 200, 95, 0.45));
-    }
 
     .game-title {
       font-size: 1.85rem;
@@ -478,265 +465,6 @@
       filter: drop-shadow(0 3px 0 rgba(28, 16, 4, 0.95));
     }
 
-    /* Two-column landscape setup grid so iPhone 8 landscape needs zero scrolling! */
-    .menu-columns {
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: 14px;
-      text-align: left;
-      margin-bottom: 12px;
-    }
-
-    .menu-panel {
-      background: rgba(12, 9, 6, 0.42);
-      border: 1.5px solid rgba(246, 200, 95, 0.22);
-      border-radius: 14px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .tablet-section-title {
-      font-size: 0.9rem;
-      font-weight: 900;
-      color: #ffe699;
-      letter-spacing: 0.04em;
-      margin-bottom: 5px;
-    }
-
-    /* Difficulty Buttons (Large Font!) */
-    .diff-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-
-    .diff-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 7px 4px;
-      border-radius: 11px;
-      border: 1.5px solid rgba(246, 200, 95, 0.25);
-      background: linear-gradient(180deg, rgba(30, 23, 15, 0.9) 0%, rgba(18, 13, 8, 0.96) 100%);
-      color: #e6d8c0;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .diff-btn.active {
-      border-color: #fff0b3;
-      background: linear-gradient(180deg, rgba(145, 102, 28, 0.56) 0%, rgba(62, 42, 12, 0.8) 100%);
-      color: #fff;
-      box-shadow: 0 0 12px rgba(246, 200, 95, 0.35);
-    }
-
-    .diff-btn .d-name {
-      font-size: 0.95rem;
-      font-weight: 900;
-    }
-
-    .diff-btn .d-sub {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .diff-btn.active .d-sub {
-      color: #fef08a;
-    }
-
-    .color-dots {
-      display: flex;
-      gap: 2.5px;
-      justify-content: center;
-    }
-
-    .color-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      box-shadow: inset -1.5px -1.5px 2px rgba(0, 0, 0, 0.45), inset 1.5px 1.5px 2px rgba(255, 255, 255, 0.6);
-    }
-
-    /* Duration / Clear Difficulty Controls */
-    .duration-presets {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .dur-btn {
-      padding: 6px 4px;
-      border-radius: 10px;
-      border: 1.5px solid rgba(246, 200, 95, 0.25);
-      background: rgba(20, 15, 10, 0.88);
-      color: #e6d8c0;
-      font-size: 0.86rem;
-      font-weight: 900;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-
-    .dur-btn.active {
-      border-color: #6ee7b7;
-      background: linear-gradient(180deg, rgba(16, 112, 82, 0.6) 0%, rgba(6, 56, 40, 0.88) 100%);
-      color: #fff;
-      box-shadow: 0 0 10px rgba(52, 211, 153, 0.35);
-    }
-
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    input[type="range"].temple-slider {
-      flex: 1;
-      height: 8px;
-      -webkit-appearance: none;
-      appearance: none;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #059669, #eab338);
-      outline: none;
-      cursor: pointer;
-    }
-
-    input[type="range"].temple-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #fff8d6, #eab338 65%, #854d0e);
-      border: 2px solid #fff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-    }
-
-    .slider-readout {
-      font-size: 0.9rem;
-      font-weight: 900;
-      color: #fde68a;
-      min-width: 96px;
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    /* Auto-Aim Big Senior Toggle Card */
-    .auto-aim-toggle-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 2px solid rgba(52, 211, 153, 0.45);
-      background: linear-gradient(180deg, rgba(10, 66, 49, 0.5) 0%, rgba(5, 36, 26, 0.85) 100%);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .auto-aim-toggle-card.off {
-      border-color: rgba(246, 200, 95, 0.25);
-      background: rgba(24, 18, 12, 0.8);
-    }
-
-    .auto-aim-title {
-      font-size: 0.96rem;
-      font-weight: 900;
-      color: #fff;
-    }
-
-    .auto-aim-sub {
-      font-size: 0.76rem;
-      color: #a7f3d0;
-      margin-top: 1px;
-    }
-
-    .auto-aim-toggle-card.off .auto-aim-sub {
-      color: var(--muted);
-    }
-
-    .switch-pill {
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 900;
-      background: #10b981;
-      color: #022c22;
-      flex-shrink: 0;
-    }
-
-    .auto-aim-toggle-card.off .switch-pill {
-      background: #4b3e2e;
-      color: #d6c6ac;
-    }
-
-    /* Map Mode Cards */
-    .level-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-    }
-
-    .level-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 9px;
-      border-radius: 12px;
-      border: 1.5px solid rgba(246, 200, 95, 0.24);
-      background: linear-gradient(180deg, rgba(28, 22, 15, 0.9) 0%, rgba(16, 12, 8, 0.96) 100%);
-      color: var(--cream);
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.14s ease;
-    }
-
-    .level-btn.selected {
-      border-color: #fff0b3;
-      background: linear-gradient(180deg, rgba(138, 96, 26, 0.5) 0%, rgba(56, 38, 11, 0.78) 100%);
-      box-shadow: 0 0 14px rgba(246, 200, 95, 0.3);
-    }
-
-    .level-btn.random-card {
-      border-color: rgba(52, 211, 153, 0.45);
-      background: linear-gradient(180deg, rgba(10, 66, 49, 0.52) 0%, rgba(6, 36, 27, 0.86) 100%);
-    }
-
-    .level-btn.random-card.selected {
-      border-color: #6ee7b7;
-      background: linear-gradient(180deg, rgba(16, 118, 86, 0.68) 0%, rgba(6, 56, 40, 0.9) 100%);
-    }
-
-    .minimap-thumb {
-      width: 48px;
-      height: 32px;
-      border-radius: 7px;
-      background: #120e09;
-      border: 1px solid rgba(246, 200, 95, 0.35);
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .level-btn .lv-name {
-      font-weight: 900;
-      font-size: 0.92rem;
-      color: #fff;
-      display: block;
-    }
-
-    .level-btn .lv-meta {
-      font-size: 0.74rem;
-      color: var(--muted);
-      display: block;
-    }
 
     /* Tactile 3D Arcade Buttons */
     .arcade-primary-btn {
@@ -838,32 +566,268 @@
       .thumb-fire-btn { width: 92px; height: 60px; font-size: 1.15rem; border-radius: 16px; }
       .thumb-swap-btn { width: 74px; height: 52px; font-size: 0.94rem; border-radius: 14px; }
 
-      /* Ultra-clean compact landscape tablet so ZERO scroll on 375px height */
-      .temple-tablet { padding: 10px 14px; border-radius: 16px; }
-      .tablet-header { margin-bottom: 7px; gap: 8px; }
-      .crest-badge { width: 34px; height: 34px; }
-      .game-title { font-size: 1.38rem; }
-      .menu-columns { gap: 8px; margin-bottom: 8px; }
-      .menu-panel { padding: 7px 9px; gap: 6px; }
-      .tablet-section-title { font-size: 0.8rem; margin-bottom: 3px; }
-      .diff-btn { padding: 4px 2px; }
-      .diff-btn .d-name { font-size: 0.84rem; }
-      .diff-btn .d-sub { font-size: 0.68rem; }
-      .dur-btn { padding: 4px 2px; font-size: 0.78rem; }
-      .slider-readout { font-size: 0.8rem; min-width: 80px; }
-      .auto-aim-toggle-card { padding: 5px 9px; }
-      .auto-aim-title { font-size: 0.84rem; }
-      .auto-aim-sub { font-size: 0.68rem; }
-      .level-btn { padding: 5px 7px; gap: 6px; }
-      .minimap-thumb { width: 38px; height: 26px; }
-      .level-btn .lv-name { font-size: 0.82rem; }
-      .level-btn .lv-meta { font-size: 0.66rem; }
+
       .arcade-primary-btn { padding: 9px 16px; font-size: 1.05rem; }
     }
 
     @media (max-width: 640px) and (min-height: 441px) {
-      .menu-columns { grid-template-columns: 1fr; }
+
       .stage-name-text, .plaque-divider, .stage-diff-tag { display: none; }
+    }
+    /* The tablet floats beside the title on the illustrated temple entrance. */
+    #startOverlay {
+      justify-content: flex-end;
+      background: #06332d url("sanctuary.webp") center / 100% 100% no-repeat;
+      backdrop-filter: none;
+      padding: 1.2% 3.5% 1.2% 0;
+    }
+    .entrance-title {
+      position: absolute;
+      overflow: hidden;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+    .temple-tablet {
+      background:
+        linear-gradient(145deg, #19605075, transparent 45%, #06262288),
+        linear-gradient(#103e36f7, #082925fa 52%, #061f1dfc);
+      border: 3px solid #deaf52;
+      border-radius: 18px;
+      box-shadow: 0 0 0 3px #493015, 0 0 0 5px #c7903e, 0 10px 0 4px #37220f,
+        0 20px 40px #00110ec9, inset 0 0 0 4px #09221d, inset 0 0 0 5px #97783d,
+        inset 0 0 24px #001814;
+    }
+    .corner-gem {
+      border-radius: 2px;
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, #bcfff0, #20daba 40%, #00574c 60%, #24a98d);
+      box-shadow: 0 0 0 2px #563414, 0 0 0 3px #d29e45;
+    }
+    #startOverlay .temple-tablet {
+      width: 44%;
+      max-width: 530px;
+      padding: clamp(14px, 3vh, 28px) clamp(18px, 2.3vw, 34px);
+      max-height: 93%;
+      overflow: auto;
+    }
+    .menu-columns {
+      display: grid;
+      gap: clamp(10px, 2vh, 20px);
+      margin-bottom: clamp(12px, 2vh, 20px);
+    }
+    .tablet-section-title {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      font-size: clamp(16px, 2.3vh, 21px);
+      line-height: 1.3;
+      font-weight: 900;
+      color: #ffe39a;
+      letter-spacing: .12em;
+      margin-bottom: clamp(5px, 1vh, 10px);
+      text-shadow: 0 2px 1px #001514;
+    }
+    .tablet-section-title::before, .tablet-section-title::after {
+      content: "";
+      height: 6px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, #d8a74c);
+      clip-path: polygon(0 42%, 94% 42%, 97% 0, 100% 50%, 97% 100%, 94% 58%, 0 58%);
+    }
+    .tablet-section-title::after { transform: scaleX(-1); }
+    .diff-grid, .duration-presets, .level-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(5px, .75vw, 10px);
+    }
+    .level-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .diff-btn, .level-btn, .dur-btn {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 7px 2px;
+      border: 1px solid #7a906c;
+      border-radius: 8px;
+      background: linear-gradient(#224840, #132f2a 52%, #0d2623);
+      color: #f6f4da;
+      box-shadow: inset 0 2px #d4ffed17, 0 3px #031512;
+      line-height: 1.25;
+      font-family: inherit;
+      font-size: clamp(14px, 1.35vw, 18px);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .diff-btn { flex-direction: column; }
+    .diff-btn.active, .level-btn.selected, .dur-btn.active {
+      background: linear-gradient(#188463, #086349 55%, #054637);
+      border-color: #ffe097;
+      color: #fff6c1;
+      box-shadow: inset 0 0 0 1px #e6ad45, 0 3px #41280f, 0 0 10px #ffca503b;
+    }
+    .diff-btn:active, .level-btn:active, .dur-btn:active { transform: translateY(2px); }
+    .d-sub {
+      color: #d3e6d7;
+      font-size: .78em;
+      margin-left: 4px;
+    }
+    .color-dots { display: flex; gap: 2px; }
+    .color-dot {
+      width: clamp(6px, .75vw, 10px);
+      height: clamp(6px, .75vw, 10px);
+      border-radius: 50%;
+      box-shadow: inset -1px -2px 2px #0006, inset 1px 1px 2px #fff9, 0 1px 2px #000;
+    }
+    .slider-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+    .slider-readout { color: #ffe8a6; font-weight: 800; white-space: nowrap; }
+    .temple-slider { min-width: 0; flex: 1; height: 30px; accent-color: #f5be51; cursor: pointer; }
+    .auto-aim-toggle-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      color: #fff6d4;
+      background: transparent;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      border: 0;
+      padding: 0 3px;
+      min-height: 42px;
+    }
+    .auto-aim-sub { font-size: 13px; color: #b8dfce; display: block; }
+    .switch-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 5px 4px 12px;
+      color: #d6fff1;
+      background: #096e51;
+      border: 1px solid #81d7b0;
+      border-radius: 24px;
+      font-size: 14px;
+    }
+    .switch-pill::after {
+      content: "";
+      width: 21px;
+      height: 21px;
+      background: radial-gradient(circle at 35% 25%, #fff8d6, #efb044 58%, #976018);
+      border-radius: 50%;
+      box-shadow: 0 2px 3px #001913;
+    }
+    .off .switch-pill { background: #38413c; border-color: #a99770; flex-direction: row-reverse; padding: 4px 12px 4px 5px; }
+    .level-btn { text-align: left; gap: 9px; padding: 6px; }
+    .lv-name, .lv-meta { display: block; }
+    .lv-meta { font-size: .72em; color: #cee0cf; font-weight: 600; }
+    .minimap-thumb { display: flex; background: #041e19; border: 1px solid #867544; border-radius: 6px; }
+    .minimap-thumb svg { width: clamp(34px, 4vw, 56px); height: auto; }
+    #startGameBtn {
+      border-radius: 10px;
+      font-size: clamp(20px, 3.4vh, 26px);
+      background: linear-gradient(#fff8b2, #ffd763 12%, #ffc444 48%, #f1a220 52%, #ecad31 90%, #ffde72);
+      box-shadow: inset 0 0 0 2px #ac600a, 0 4px 0 #8a490a, 0 6px 8px #001813;
+      color: #492305;
+      padding: clamp(7px, 1.3vh, 13px);
+    }
+    #startGameBtn::before, #startGameBtn::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      transform: rotate(45deg);
+      margin: 0 4%;
+      border: 2px solid #78450d;
+      background: linear-gradient(135deg, #8bfff0, #0d9e7b 45%, #064438 52%, #27c99a);
+    }
+    #startGameBtn:active { transform: translateY(3px); }
+    .stage-container { background: linear-gradient(#031e1bc4, #061b17ba), url("courtyard.webp") center/cover; }
+    .stone-plaque, .zuma-meter-plaque, .hud-pill-btn, .arcade-secondary-btn {
+      background: linear-gradient(#214e43, #092921);
+      border-color: #b69658;
+      color: #fff1c8;
+    }
+    .hud-pill-btn.jade-on { background: linear-gradient(#0e8969, #025843); color: #fffbd9; }
+    .thumb-fire-btn, .thumb-swap-btn { border-radius: 40% / 28%; touch-action: none; }
+    .thumb-swap-btn { background: linear-gradient(#17987c, #06503e); border-color: #ffe29a; }
+    @media (max-width: 1000px), (max-height: 670px) {
+      #startOverlay { padding-right: 2%; }
+      #startOverlay .temple-tablet { width: 46%; padding: 15px 16px 17px; }
+      .menu-columns { gap: 8px; margin-bottom: 8px; }
+      .lv-meta { display: none; }
+      .level-btn { gap: 4px; }
+      .diff-btn, .dur-btn, .level-btn { font-size: 14px; padding: 4px 1px; }
+      .slider-row { margin-top: 4px; }
+      .tablet-section-title { font-size: 15px; margin-bottom: 4px; }
+      .d-sub { display: none; }
+      .auto-aim-sub { font-size: 12px; }
+      .auto-aim-toggle-card { font-size: 15px; }
+    }
+    @media (max-height: 545px), (max-width: 480px) and (max-height: 755px) {
+      #startOverlay { padding-block: 0; }
+      #startOverlay .temple-tablet { padding: 12px 14px 15px; max-height: calc(100% - 25px); }
+      #startOverlay .corner-gem.bl, #startOverlay .corner-gem.br { display: none; }
+      .menu-columns { gap: 4px; margin-bottom: 5px; }
+      .tablet-section-title { font-size: 14px; margin-bottom: 3px; line-height: 1.2; }
+      .diff-grid, .level-grid, .duration-presets { gap: 5px; }
+      .diff-btn, .dur-btn, .level-btn { line-height: 1.2; padding: 2px 0; min-height: 35px; }
+      .diff-btn { gap: 3px; }
+      .duration-controls {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 1px 12px;
+      }
+      .duration-controls .tablet-section-title { margin: 0; letter-spacing: .03em; }
+      .duration-controls .tablet-section-title::before,
+      .duration-controls .tablet-section-title::after { display: none; }
+      .duration-presets { grid-column: 1 / -1; }
+      .slider-row { grid-area: 1 / 2; margin-top: 0; gap: 6px; font-size: 13px; }
+      .temple-slider { height: 25px; }
+      .auto-aim-sub { display: none; }
+      .auto-aim-toggle-card { min-height: 33px; }
+      .switch-pill { font-size: 13px; padding-block: 2px; }
+      #startGameBtn { padding: 5px; font-size: 18px; line-height: 1.3; }
+      .minimap-thumb svg { width: 32px; }
+      .hud-cluster .stage-name-text, .plaque-divider { display: none; }
+    }
+    @media (max-width: 620px) and (orientation: landscape) {
+      .minimap-thumb { display: none; }
+      .hud-pill-btn span { display: none; }
+      .zuma-meter-plaque { min-width: 85px; }
+    }
+    @media (max-height: 355px) and (orientation: landscape) {
+      #startOverlay .temple-tablet { width: 48%; padding: 11px 14px 13px; }
+      #startOverlay .tablet-section-title { display: none; }
+      .duration-controls { grid-template-columns: minmax(0, 1fr); }
+      .slider-row { grid-area: 1 / 1; }
+      .menu-columns { gap: 5px; }
+      .corner-gem { display: none; }
+      .diff-btn, .dur-btn, .level-btn { min-height: 34px; }
+    }
+    @media (max-aspect-ratio: 6/5) {
+      #startOverlay {
+        display: block;
+        overflow-y: auto;
+        background: #052c26;
+        padding: 0 0 26px;
+      }
+      #startOverlay.hidden { display: none; }
+      #startOverlay::before {
+        content: "";
+        display: block;
+        height: min(81vw, 44vh);
+        background: linear-gradient(transparent 85%, #052c26), url("sanctuary.webp") left top / 184% 108% no-repeat;
+      }
+      #startOverlay .temple-tablet {
+        width: 94%;
+        margin: -8px auto 0;
+        max-height: none;
+      }
+      .hud-pill-btn span, .hud-label, .stage-name-text, .plaque-divider, .stage-diff-tag { display: none; }
+      .game-hud { flex-wrap: wrap; }
     }
   </style>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -937,7 +901,7 @@
             <span id="pauseLabel">暫停</span>
           </button>
 
-          <button class="hud-pill-btn jade-on" id="muteBtn" title="開關木球音效 (M)">
+          <button class="hud-pill-btn jade-on" id="muteBtn" title="開關音效 (M)">
             <svg id="muteSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
               <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
@@ -970,83 +934,44 @@
         </button>
       </div>
 
-      <!-- Senior-Friendly 2-Column Stone Tablet Start Menu -->
       <div class="overlay" id="startOverlay">
+        <h1 class="entrance-title">太陽神殿祖瑪</h1>
         <div class="temple-tablet">
           <span class="corner-gem tl"></span>
           <span class="corner-gem tr"></span>
           <span class="corner-gem bl"></span>
           <span class="corner-gem br"></span>
 
-          <div class="tablet-header">
-            <svg class="crest-badge" viewBox="0 0 64 64">
-              <defs>
-                <radialGradient id="crestGold" cx="35%" cy="30%" r="70%">
-                  <stop offset="0%" stop-color="#fff5c2"/>
-                  <stop offset="55%" stop-color="#eab338"/>
-                  <stop offset="100%" stop-color="#854d0e"/>
-                </radialGradient>
-                <radialGradient id="crestJade" cx="35%" cy="30%" r="70%">
-                  <stop offset="0%" stop-color="#6ee7b7"/>
-                  <stop offset="55%" stop-color="#059669"/>
-                  <stop offset="100%" stop-color="#022c22"/>
-                </radialGradient>
-              </defs>
-              <circle cx="32" cy="32" r="29" fill="#1e1710" stroke="url(#crestGold)" stroke-width="3.5"/>
-              <circle cx="32" cy="32" r="21" fill="url(#crestJade)" stroke="#fde68a" stroke-width="1.8"/>
-              <circle cx="23" cy="24" r="5" fill="#78350f" stroke="#fde047" stroke-width="1.6"/>
-              <circle cx="41" cy="24" r="5" fill="#78350f" stroke="#fde047" stroke-width="1.6"/>
-              <circle cx="23" cy="24" r="2.2" fill="#fef08a"/>
-              <circle cx="41" cy="24" r="2.2" fill="#fef08a"/>
-              <circle cx="32" cy="39" r="7" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
-              <ellipse cx="30" cy="37" rx="2.2" ry="1.2" fill="rgba(255,255,255,0.75)"/>
-            </svg>
-            <div>
-              <h1 class="game-title">太陽神殿祖瑪</h1>
-            </div>
-          </div>
-
           <div class="menu-columns">
-            <!-- Left Column: Difficulty + Game Time -->
-            <div class="menu-panel">
-              <div>
-                <div class="tablet-section-title">1. 彩珠難度（顏色越多越挑戰）</div>
-                <div class="diff-grid" id="diffGrid"></div>
-              </div>
-
-              <div>
-                <div class="tablet-section-title">2. 過關長度（自由調整遊玩時間）</div>
-                <div class="duration-presets" id="durationPresets">
-                  <button class="dur-btn" data-min="1">1 分鐘</button>
-                  <button class="dur-btn active" data-min="2">2 分鐘</button>
-                  <button class="dur-btn" data-min="3">3 分鐘</button>
-                  <button class="dur-btn" data-min="5">5 分鐘</button>
-                </div>
-                <div class="slider-row">
-                  <input type="range" class="temple-slider" id="durationSlider" min="1" max="8" step="0.5" value="2" />
-                  <span class="slider-readout" id="durationReadout">約 2 分鐘</span>
-                </div>
-              </div>
+            <div>
+              <div class="tablet-section-title">彩珠難度</div>
+              <div class="diff-grid" id="diffGrid"></div>
             </div>
 
-            <!-- Right Column: Auto-Aim + Map Selection -->
-            <div class="menu-panel">
-              <div class="auto-aim-toggle-card" id="autoAimMenuCard" role="button" tabindex="0">
-                <div>
-                  <div class="auto-aim-title">🎯 自動瞄準模式</div>
-                  <div class="auto-aim-sub" id="autoAimMenuSub">自動鎖定同色珠，按「發射」就連消！</div>
-                </div>
-                <span class="switch-pill" id="autoAimMenuPill">已開啟</span>
+            <div class="duration-controls">
+              <div class="tablet-section-title">遊玩時間</div>
+              <div class="duration-presets" id="durationPresets">
+                <button class="dur-btn" data-min="1">1 分鐘</button>
+                <button class="dur-btn active" data-min="2">2 分鐘</button>
+                <button class="dur-btn" data-min="3">3 分鐘</button>
+                <button class="dur-btn" data-min="5">5 分鐘</button>
               </div>
-
-              <div>
-                <div class="tablet-section-title">3. 選擇神殿路線</div>
-                <div class="level-grid" id="levelGrid"></div>
+              <div class="slider-row">
+                <input type="range" class="temple-slider" id="durationSlider" aria-label="預計遊玩分鐘數" min="1" max="8" step="0.5" value="2" />
+                <span class="slider-readout" id="durationReadout">約 2 分鐘</span>
               </div>
             </div>
+            <div>
+              <div class="tablet-section-title">神殿路線</div>
+              <div class="level-grid" id="levelGrid"></div>
+            </div>
+            <button class="auto-aim-toggle-card" id="autoAimMenuCard" type="button" aria-pressed="true">
+              <span>自動瞄準<span class="auto-aim-sub" id="autoAimMenuSub"></span></span>
+              <span class="switch-pill" id="autoAimMenuPill">已開啟</span>
+            </button>
           </div>
 
-          <button class="arcade-primary-btn" id="startGameBtn">開始遊玩</button>
+          <button class="arcade-primary-btn" id="startGameBtn">開始探險</button>
         </div>
       </div>
 
@@ -1145,12 +1070,20 @@
           this.ctx = null;
           this.muted = false;
           this.noiseBuf = null;
+          this.output = null;
         }
         unlock() {
           if (!this.ctx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (AudioCtx) {
               this.ctx = new AudioCtx();
+              this.output = this.ctx.createDynamicsCompressor();
+              this.output.threshold.value = -10;
+              this.output.knee.value = 8;
+              this.output.ratio.value = 6;
+              this.output.attack.value = 0.003;
+              this.output.release.value = 0.12;
+              this.output.connect(this.ctx.destination);
               const len = Math.floor(this.ctx.sampleRate * 0.08);
               this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
               const d = this.noiseBuf.getChannelData(0);
@@ -1177,7 +1110,7 @@
             ng.gain.exponentialRampToValueAtTime(0.001, time + 0.022);
             src.connect(bp);
             bp.connect(ng);
-            ng.connect(this.ctx.destination);
+            ng.connect(this.output);
             src.start(time);
           }
           const o1 = this.ctx.createOscillator();
@@ -1188,7 +1121,7 @@
           g1.gain.setValueAtTime(volume, time);
           g1.gain.exponentialRampToValueAtTime(0.001, time + decay);
           o1.connect(g1);
-          g1.connect(this.ctx.destination);
+          g1.connect(this.output);
           o1.start(time);
           o1.stop(time + decay + 0.008);
 
@@ -1199,7 +1132,7 @@
           g2.gain.setValueAtTime(volume * 0.36, time);
           g2.gain.exponentialRampToValueAtTime(0.001, time + decay * 0.52);
           o2.connect(g2);
-          g2.connect(this.ctx.destination);
+          g2.connect(this.output);
           o2.start(time);
           o2.stop(time + decay * 0.56);
         }
@@ -1215,22 +1148,30 @@
           g.gain.setValueAtTime(0.22, now);
           g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
           osc.connect(g);
-          g.connect(this.ctx.destination);
+          g.connect(this.output);
           osc.start(now);
           osc.stop(now + 0.085);
         }
-        playInsert() {
+        // A short contact transient followed by the lower resonance of the stone.
+        stoneImpact(heavy) {
           if (this.muted || !this.ctx) return;
           const now = this.ctx.currentTime;
-          const jitter = 0.94 + Math.random() * 0.12;
-          this.woodClack(now, 790 * jitter, 0.30, 0.052);
-          this.woodClack(now + 0.026, 610 * jitter, 0.18, 0.044);
-        }
-        playRollbackClack() {
-          if (this.muted || !this.ctx) return;
-          const now = this.ctx.currentTime;
-          this.woodClack(now, 540, 0.36, 0.065);
-          this.woodClack(now + 0.014, 920, 0.22, 0.045);
+          const pitch = (heavy ? 176 : 216) * (0.97 + Math.random() * 0.06);
+          this.woodClack(now, pitch * 3.1, 0.20, 0.034);
+          const body = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          body.type = 'sine';
+          body.frequency.setValueAtTime(pitch * 1.45, now);
+          body.frequency.exponentialRampToValueAtTime(pitch, now + 0.028);
+          body.frequency.exponentialRampToValueAtTime(pitch * 0.76, now + 0.15);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(heavy ? 0.34 : 0.27, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          body.connect(gain);
+          gain.connect(this.output);
+          body.start(now);
+          body.stop(now + 0.19);
+          this.woodClack(now + 0.043, pitch * 1.9, 0.10, 0.065);
         }
         playSwap() {
           if (this.muted || !this.ctx) return;
@@ -1248,9 +1189,9 @@
           const now = this.ctx.currentTime;
           const scale = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
           const root = scale[Math.min(combo - 1, scale.length - 1)];
-          this.woodClack(now, root * 1.5, 0.26, 0.055);
+          this.woodClack(now + 0.025, root * 1.5, 0.14, 0.055);
           [1, 1.25, 1.5].forEach((mult, idx) => {
-            this.woodClack(now + idx * 0.028, root * mult, 0.20 - idx * 0.03, 0.16);
+            this.woodClack(now + 0.035 + idx * 0.028, root * mult, 0.14 - idx * 0.025, 0.16);
           });
         }
         playBomb() {
@@ -1267,7 +1208,7 @@
           subGain.gain.setValueAtTime(0.34, now);
           subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
           sub.connect(subGain);
-          subGain.connect(this.ctx.destination);
+          subGain.connect(this.output);
           sub.start(now);
           sub.stop(now + 0.35);
         }
@@ -1282,7 +1223,7 @@
             gain.gain.setValueAtTime(0.16, now + i * 0.055);
             gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.24);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect(this.output);
             osc.start(now + i * 0.055);
             osc.stop(now + i * 0.055 + 0.26);
           });
@@ -1576,7 +1517,7 @@
       ];
 
       const PRESET_MODES = [
-        { key: 'random', name: '隨機複雜神殿', meta: '8 種地形自動輪替' },
+        { key: 'random', name: '隨機神殿', meta: '8 種地形自動輪替' },
         { key: '0', name: '蛇行水道', meta: '經典多層折返河道' },
         { key: '2', name: '沙漏石橋', meta: '立體石橋 8 字神廟' },
         { key: '3', name: '雙爪毒蠍', meta: '鉗形包抄雙側迴廊' }
@@ -1766,6 +1707,7 @@
         marbles: [],
         shots: [],
         particles: [],
+        popEchoes: [],
         rings: [],
         popups: [],
         dustMotes: [],
@@ -1917,37 +1859,23 @@
       // ==========================================
       // 7. TEMPLE COURTYARD & TRACK BACKGROUND CACHE
       // ==========================================
+      const courtyard = new Image();
+      courtyard.src = 'courtyard.webp';
+
       function buildBackgroundCache(level, track) {
         const off = document.createElement('canvas');
         off.width = LOGICAL_W;
         off.height = LOGICAL_H;
         const c = off.getContext('2d');
 
-        const bgGrad = c.createRadialGradient(level.frog.x, level.frog.y - 20, 30, LOGICAL_W / 2, LOGICAL_H / 2, 540);
-        bgGrad.addColorStop(0, '#4a3d2b');
-        bgGrad.addColorStop(0.46, '#30271c');
-        bgGrad.addColorStop(0.84, '#1f1912');
-        bgGrad.addColorStop(1, '#120e09');
-        c.fillStyle = bgGrad;
+        c.fillStyle = '#403926';
         c.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-        // Sandstone temple pavers
-        c.save();
-        const tileW = 70, tileH = 58;
-        for (let row = 0; row < 10; row++) {
-          const offset = (row % 2) * (tileW * 0.5);
-          for (let col = -1; col < 14; col++) {
-            const tx = col * tileW + offset;
-            const ty = row * tileH;
-            const shade = ((row * 7 + col * 13) % 5) * 0.012;
-            c.fillStyle = `rgba(255, 232, 185, ${0.02 + shade})`;
-            c.fillRect(tx + 2, ty + 2, tileW - 4, tileH - 4);
-            c.strokeStyle = 'rgba(0, 0, 0, 0.24)';
-            c.lineWidth = 1.2;
-            c.strokeRect(tx + 1, ty + 1, tileW - 2, tileH - 2);
-          }
-        }
-        c.restore();
+        if (courtyard.naturalWidth) c.drawImage(courtyard, 0, 0, LOGICAL_W, LOGICAL_H);
+        const shade = c.createRadialGradient(420, 236, 75, 420, 236, 490);
+        shade.addColorStop(0, 'rgba(28, 22, 9, .34)');
+        shade.addColorStop(1, 'rgba(0, 25, 21, .55)');
+        c.fillStyle = shade;
+        c.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
         // Sun-Calendar Altar around Frog
         c.save();
@@ -1979,31 +1907,6 @@
         });
         c.restore();
 
-        // Corner Tropical Fronds
-        [
-          { x: 0, y: 0, sx: 1, sy: 1 },
-          { x: LOGICAL_W, y: 0, sx: -1, sy: 1 },
-          { x: 0, y: LOGICAL_H, sx: 1, sy: -1 },
-          { x: LOGICAL_W, y: LOGICAL_H, sx: -1, sy: -1 }
-        ].forEach(cn => {
-          c.save();
-          c.translate(cn.x, cn.y);
-          c.scale(cn.sx, cn.sy);
-          const leafColors = ['#064e3b', '#065f46', '#047857', '#15803d'];
-          for (let i = 0; i < 4; i++) {
-            c.save();
-            c.rotate(0.15 + i * 0.34);
-            c.fillStyle = leafColors[i % leafColors.length];
-            c.globalAlpha = 0.44;
-            c.beginPath();
-            c.moveTo(0, 0);
-            c.quadraticCurveTo(38, -20, 82 - i * 8, 5);
-            c.quadraticCurveTo(38, 22, 0, 0);
-            c.fill();
-            c.restore();
-          }
-          c.restore();
-        });
 
         // Carved Stone Track Groove (scaled for 50px marbles!)
         const strokeTrack = () => {
@@ -2026,24 +1929,38 @@
         c.restore();
 
         strokeTrack();
-        c.strokeStyle = '#6e5b41';
+        c.strokeStyle = '#44301b';
         c.lineWidth = BALL_D + 13;
         c.stroke();
 
         strokeTrack();
-        c.strokeStyle = 'rgba(246, 200, 95, 0.45)';
+        c.strokeStyle = '#b38b45';
         c.lineWidth = BALL_D + 8;
         c.stroke();
 
         strokeTrack();
-        c.strokeStyle = '#1b1712';
+        c.strokeStyle = '#061712';
         c.lineWidth = BALL_D + 2;
         c.stroke();
 
         strokeTrack();
-        c.strokeStyle = '#110e0a';
+        c.strokeStyle = '#112c23';
         c.lineWidth = BALL_D - 8;
         c.stroke();
+
+        // Chiselled, segmented bronze inlay along both edges of the channel.
+        c.save();
+        for (let d = 8; d < track.totalLength; d += 18) {
+          const p = track.getPointAt(d);
+          c.save();
+          c.translate(p.x, p.y);
+          c.rotate(p.angle);
+          c.fillStyle = 'rgba(42, 23, 6, 0.66)';
+          c.fillRect(-1, -30, 2, 4);
+          c.fillRect(-1, 26, 2, 4);
+          c.restore();
+        }
+        c.restore();
 
         // Turquoise direction chevrons
         for (let d = 60; d < track.totalLength - 90; d += 68) {
@@ -2051,7 +1968,7 @@
           c.save();
           c.translate(p.x, p.y);
           c.rotate(p.angle);
-          c.fillStyle = 'rgba(52, 211, 153, 0.18)';
+          c.fillStyle = 'rgba(115, 235, 187, 0.28)';
           c.beginPath();
           c.moveTo(7, 0);
           c.lineTo(-4, 4.5);
@@ -2107,9 +2024,10 @@
         thumbControls.classList.toggle('hidden', !state.autoAim || state.mode !== 'playing');
 
         autoAimMenuCard.classList.toggle('off', !state.autoAim);
+        autoAimMenuCard.setAttribute('aria-pressed', String(state.autoAim));
         autoAimMenuPill.textContent = state.autoAim ? '已開啟' : '已關閉';
         autoAimMenuSub.textContent = state.autoAim
-          ? '自動鎖定同色珠，按「發射」就連消！'
+          ? '優先瞄準同色珠，輕點即可發射'
           : '按住畫面手動瞄準，放開手指才射出。';
       }
 
@@ -2118,7 +2036,9 @@
         const minsText = Number.isInteger(state.durationMins) ? `${state.durationMins}` : state.durationMins.toFixed(1);
         durationReadout.textContent = `約 ${minsText} 分鐘`;
         durationPresets.querySelectorAll('.dur-btn').forEach(btn => {
-          btn.classList.toggle('active', parseFloat(btn.dataset.min) === state.durationMins);
+          const selected = parseFloat(btn.dataset.min) === state.durationMins;
+          btn.classList.toggle('active', selected);
+          btn.setAttribute('aria-pressed', String(selected));
         });
       }
 
@@ -2126,12 +2046,13 @@
         diffGrid.innerHTML = '';
         DIFFICULTIES.forEach(d => {
           const btn = document.createElement('button');
+          btn.setAttribute('aria-pressed', String(state.selectedDiff === d.id));
           btn.className = 'diff-btn' + (state.selectedDiff === d.id ? ' active' : '');
           let dotsHtml = '';
           for (let c = 0; c < d.colors; c++) {
             dotsHtml += `<span class="color-dot" style="background:${PALETTE[c].main}"></span>`;
           }
-          btn.innerHTML = `<span class="d-name">${d.name}</span><span class="d-sub">${d.desc}</span><div class="color-dots">${dotsHtml}</div>`;
+          btn.innerHTML = `<span class="d-name">${d.name}<span class="d-sub">${d.desc}</span></span><div class="color-dots">${dotsHtml}</div>`;
           btn.addEventListener('click', () => {
             sfx.unlock();
             sfx.playSwap();
@@ -2147,6 +2068,7 @@
         PRESET_MODES.forEach(m => {
           const btn = document.createElement('button');
           const isRand = m.key === 'random';
+          btn.setAttribute('aria-pressed', String(state.selectedChoice === m.key));
           btn.className = 'level-btn' + (isRand ? ' random-card' : '') + (state.selectedChoice === m.key ? ' selected' : '');
           btn.innerHTML = `
             <div class="minimap-thumb">${buildMinimapSVG(m.key)}</div>
@@ -2252,7 +2174,8 @@
       }
 
       function triggerShake(mag = 6, dur = 0.16) {
-        state.shakeMag = Math.max(state.shakeMag, mag);
+        if (reducedMotion.matches) return;
+        state.shakeMag = Math.max(state.shakeMag, Math.min(5, mag * 0.55));
         state.shakeTime = Math.max(state.shakeTime, dur);
       }
 
@@ -2265,6 +2188,8 @@
         state.shots = [];
         state.particles = [];
         state.rings = [];
+        state.shakeTime = state.shakeMag = 0;
+        state.popEchoes.length = 0;
         state.popups = [];
         state.coin = null;
         state.coinTimer = 9;
@@ -2299,6 +2224,8 @@
         state.nextColor = Math.floor(Math.random() * levelObj.colors);
 
         state.mode = 'playing';
+        render();
+        startLoop();
         startOverlay.classList.add('hidden');
         pauseOverlay.classList.add('hidden');
         resultOverlay.classList.add('hidden');
@@ -2389,7 +2316,13 @@
             const p = state.track.getPointAt(m.dist);
             sumX += p.x;
             sumY += p.y;
-            spawnParticles(p.x, p.y, PALETTE[m.color].main, 12);
+            if (!reducedMotion.matches && state.popEchoes.length < 24) {
+              state.popEchoes.push({
+                x: p.x + m.offsetX, y: p.y + m.offsetY,
+                color: m.color, rot: m.dist / BALL_R, age: 0
+              });
+            }
+            spawnParticles(p.x, p.y, PALETTE[m.color].main, 8);
             spawnParticles(p.x, p.y, PALETTE[m.color].light, 6);
             spawnRing(p.x, p.y, PALETTE[m.color].light, 52);
             if (m.powerup) triggeredPowerups.push({ type: m.powerup, x: p.x, y: p.y });
@@ -2421,6 +2354,40 @@
         return false;
       }
 
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      function settleMarble(m, push) {
+        const angle = state.track.getPointAt(m.dist).angle;
+        m.motion = {
+          age: 0, x: m.offsetX, y: m.offsetY,
+          kickX: Math.cos(angle) * push, kickY: Math.sin(angle) * push
+        };
+      }
+
+      function contactFeedback(index, rollback) {
+        sfx.stoneImpact(rollback);
+        if (reducedMotion.matches) return;
+        const m = state.marbles[index];
+        const p = state.track.getPointAt(m.dist);
+        const x = p.x + m.offsetX;
+        const y = p.y + m.offsetY;
+        state.rings.push({
+          x, y, r: 16, maxR: rollback ? 47 : 37, color: '#ffdf8b',
+          life: 0.15, maxLife: 0.15
+        });
+        // Transmit the impulse only through connected neighbours.
+        for (const side of [-1, 1]) {
+          const first = rollback && side === 1 ? index : index + side;
+          for (let k = 0; k < 3; k++) {
+            const i = first + side * k;
+            const neighbor = state.marbles[i];
+            const adjacent = state.marbles[i - side];
+            if (!neighbor || !adjacent || Math.abs(neighbor.dist - adjacent.dist) > MATCH_GAP) break;
+            settleMarble(neighbor, side * (rollback ? 11 : 9) * Math.pow(0.54, k));
+          }
+        }
+      }
+
       function insertShotMarble(shot, hitIdx, hitPoint) {
         const { index, dist } = shotInsertion(hitIdx, shot.x, shot.y, hitPoint);
         const p = state.track.getPointAt(dist);
@@ -2436,10 +2403,25 @@
 
         for (let i = index; i < state.marbles.length - 1; i++) {
           const next = state.marbles[i + 1];
-          next.dist = Math.max(next.dist, state.marbles[i].dist + BALL_D);
+          const pushedDist = state.marbles[i].dist + BALL_D;
+          if (pushedDist <= next.dist) break;
+          if (!reducedMotion.matches) {
+            const from = state.track.getPointAt(next.dist);
+            const to = state.track.getPointAt(pushedDist);
+            next.offsetX = (from.x - to.x) * 0.34;
+            next.offsetY = (from.y - to.y) * 0.34;
+          }
+          next.dist = pushedDist;
+          if (!reducedMotion.matches) settleMarble(next, 0);
         }
 
-        sfx.playInsert();
+        const inserted = state.marbles[index];
+        if (reducedMotion.matches) {
+          inserted.offsetX = inserted.offsetY = 0;
+        } else {
+          settleMarble(inserted, 0);
+        }
+        contactFeedback(index, false);
         checkAndPopAt(index);
       }
 
@@ -2469,12 +2451,18 @@
           if (state.shakeTime === 0) state.shakeMag = 0;
         }
 
+        for (let i = state.popEchoes.length - 1; i >= 0; i--) {
+          const echo = state.popEchoes[i];
+          echo.age += dt;
+          if (echo.age >= 0.12) state.popEchoes.splice(i, 1);
+        }
+        const drag = Math.pow(0.93, dt * 60);
         for (let i = state.particles.length - 1; i >= 0; i--) {
           const p = state.particles[i];
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.vx *= 0.93;
-          p.vy *= 0.93;
+          p.vx *= drag;
+          p.vy *= drag;
           p.life -= dt;
           if (p.life <= 0) state.particles.splice(i, 1);
         }
@@ -2513,10 +2501,21 @@
 
         for (let i = 0; i < state.marbles.length; i++) {
           const m = state.marbles[i];
-          m.offsetX *= Math.pow(0.0005, dt);
-          m.offsetY *= Math.pow(0.0005, dt);
-          if (Math.abs(m.offsetX) < 0.2) m.offsetX = 0;
-          if (Math.abs(m.offsetY) < 0.2) m.offsetY = 0;
+          // Exponentially damped motion settles at the same rate across frame rates.
+          if (m.motion) {
+            const motion = m.motion;
+            motion.age += dt;
+            const t = motion.age;
+            const envelope = Math.exp(-18 * t);
+            const settle = Math.cos(25 * t) * envelope;
+            const impulse = Math.sin(25 * t) * envelope;
+            m.offsetX = motion.x * settle + motion.kickX * impulse;
+            m.offsetY = motion.y * settle + motion.kickY * impulse;
+            if (t >= 0.32) {
+              m.offsetX = m.offsetY = 0;
+              m.motion = null;
+            }
+          }
           if (m.powerup) {
             m.powerupLife -= dt;
             if (m.powerupLife <= 0) m.powerup = null;
@@ -2584,7 +2583,7 @@
                   const combo = next.rollbackCombo;
                   next.rollbackCombo = 0;
                   if (next.color !== state.marbles[i].color) continue;
-                  sfx.playRollbackClack();
+                  contactFeedback(i + 1, true);
                   checkAndPopAt(i + 1, combo);
                   break;
                 }
@@ -2621,7 +2620,7 @@
                 const combo = m.rollbackCombo;
                 m.rollbackCombo = 0;
                 for (let k = i; k < segEnd; k++) state.marbles[k + 1].dist = state.marbles[k].dist + BALL_D;
-                sfx.playRollbackClack();
+                contactFeedback(i, true);
                 checkAndPopAt(i, combo);
                 break;
               }
@@ -3062,6 +3061,24 @@
         ctx.lineWidth = 2.3;
         ctx.stroke();
 
+        // Mirrored jade and gold inlays echo the guardian at the entrance.
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.scale(1, side);
+          ctx.translate(-11, 23);
+          ctx.strokeStyle = '#e8b84c';
+          ctx.lineWidth = 2.3;
+          ctx.beginPath();
+          ctx.moveTo(-14, -3);
+          ctx.lineTo(-4, 6);
+          ctx.lineTo(5, 6);
+          ctx.lineTo(5, -3);
+          ctx.lineTo(-2, -3);
+          ctx.lineTo(-2, 1);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         [-18, 18].forEach(ey => {
           ctx.beginPath();
           ctx.arc(13, ey, 10, 0, Math.PI * 2);
@@ -3151,7 +3168,8 @@
         ctx.scale(scale, scale);
 
         if (state.shakeTime > 0) {
-          ctx.translate((Math.random() - 0.5) * state.shakeMag * 2, (Math.random() - 0.5) * state.shakeMag * 2);
+          const strength = state.shakeMag * Math.min(1, state.shakeTime / 0.15);
+          ctx.translate(Math.sin(state.shakeTime * 92) * strength, Math.sin(state.shakeTime * 68) * strength * 0.6);
         }
 
         if (state.bgPatternCanvas) ctx.drawImage(state.bgPatternCanvas, 0, 0);
@@ -3181,6 +3199,12 @@
           drawMarble(s.x, s.y, s.color, BALL_R, state.time * 14, null);
         }
 
+        // Keep the impact visible for a beat without delaying collision resolution.
+        for (const echo of state.popEchoes) {
+          const t = echo.age / 0.12;
+          const radius = BALL_R * (1 + 0.13 * Math.sin(Math.PI * t) - t * t);
+          if (radius >= 3) drawMarble(echo.x, echo.y, echo.color, radius, echo.rot, null, 1 - t * t);
+        }
         if (state.level) drawFrog();
 
         for (let i = 0; i < state.rings.length; i++) {
@@ -3529,7 +3553,7 @@
         const dpr = window.devicePixelRatio || 1;
         canvas.width = Math.max(1, Math.floor(rect.width * dpr));
         canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-        render();
+        if (state.level) render();
       }
 
       function loop(now) {
@@ -3537,6 +3561,7 @@
         if (document.hidden) return;
         const dt = Math.max(0, Math.min(0.05, (now - state.lastFrame) / 1000));
         state.lastFrame = now;
+        if (state.mode === 'menu') return;
         if (state.mode !== 'paused') {
           update(dt);
           render();
@@ -3545,7 +3570,7 @@
       }
 
       function startLoop() {
-        if (state.rafId !== null || document.hidden || !state.level) return;
+        if (state.rafId !== null || document.hidden || state.mode === 'menu') return;
         state.lastFrame = performance.now();
         state.rafId = requestAnimationFrame(loop);
       }
@@ -3568,17 +3593,11 @@
       window.addEventListener('pageshow', startLoop);
 
       window.onload = () => {
-        const previewLv = generateLevel(0, state.selectedDiff, state.durationMins);
-        state.level = previewLv;
-        state.track = new SplineTrack(previewLv.points);
-        state.bgPatternCanvas = buildBackgroundCache(previewLv, state.track);
         renderDiffGrid();
         renderLevelGrid();
         syncDurationUI();
         syncAutoAimUI();
-        updateHUD();
         resizeCanvas();
-        startLoop();
       };
     })();
   </script>
