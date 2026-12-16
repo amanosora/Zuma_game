@@ -68,6 +68,12 @@
         inset 0 0 40px rgba(0, 0, 0, 0.7);
     }
 
+    /* Disable browser double-tap zoom across the game, including scrollable menus.
+       Keep native scrolling and range input gestures available. */
+    html, body, .stage-container, .overlay, .temple-tablet, button {
+      touch-action: manipulation;
+    }
+
     canvas#gameCanvas {
       display: block;
       width: 100%;
