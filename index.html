@@ -1107,6 +1107,8 @@
       const BALL_D = BALL_R * 2; // 50px
       const FROG_R = 50;
       const SHOOT_SPEED = 1160;
+      const HIT_RADIUS = BALL_D * 0.94;
+      const MATCH_GAP = BALL_D + 6;
       const ROLLBACK_SPEED = 340;
       const HIGH_SCORE_KEY = 'zuma_sanctuary_highscore_v4';
 
@@ -1157,7 +1159,7 @@
               }
             }
           }
-          if (this.ctx && this.ctx.state === 'suspended') {
+          if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
             this.ctx.resume().catch(() => {});
           }
         }
@@ -1759,7 +1761,6 @@
         selectedDiff: 0,      // Senior-friendly default: 入門 (4 colors)
         durationMins: 2,      // Default 2 minutes (~2400 pts)
         autoAim: true,        // Senior-friendly Auto-Aim ON by default (toggleable anytime!)
-        autoTargetIdx: -1,
         level: null,
         track: null,
         marbles: [],
@@ -1783,11 +1784,11 @@
         frogRecoil: 0,
         curColor: 0,
         nextColor: 1,
-        pointer: { x: LOGICAL_W / 2, y: LOGICAL_H / 2 - 120 },
         isAiming: false,
         aimCancelled: false,
         pointerDownOnFrog: false,
         activePointerId: null,
+        activePointerTarget: null,
         slowTimer: 0,
         reverseTimer: 0,
         laserTimer: 0,
@@ -1816,99 +1817,100 @@
       // ==========================================
       // 6. SMART AUTO-AIM ENGINE (LINE-OF-SIGHT + CLUSTER PRIORITY)
       // ==========================================
-      function raycastFirstHit(angle) {
-        const fx = state.level.frog.x;
-        const fy = state.level.frog.y;
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
-        const sx = fx + cos * 36;
-        const sy = fy + sin * 36;
-        const hitRadSq = (BALL_D * 0.94) ** 2;
-
-        let bestT = 900;
-        let hitIdx = -1;
-        for (let i = 0; i < state.marbles.length; i++) {
-          const p = state.track.getPointAt(state.marbles[i].dist);
-          const ocx = p.x - sx;
-          const ocy = p.y - sy;
-          const proj = ocx * cos + ocy * sin;
-          if (proj < 0) continue;
-          const perpSq = (ocx * ocx + ocy * ocy) - proj * proj;
-          if (perpSq <= hitRadSq) {
-            const t = Math.max(0, proj - Math.sqrt(hitRadSq - perpSq));
-            if (t < bestT) {
-              bestT = t;
-              hitIdx = i;
-            }
-          }
-        }
-        return { hitIdx, dist: bestT, startX: sx, startY: sy, endX: sx + cos * bestT, endY: sy + sin * bestT };
+      function marblePositions() {
+        return state.marbles.map(m => {
+          const p = state.track.getPointAt(m.dist);
+          return { x: p.x + m.offsetX, y: p.y + m.offsetY, angle: p.angle };
+        });
       }
 
-      function computeAutoAimAngle() {
-        if (!state.level || state.marbles.length === 0) {
-          state.autoTargetIdx = -1;
-          return state.frogAngle;
-        }
-        const fx = state.level.frog.x;
-        const fy = state.level.frog.y;
+      function firstMarbleHit(x, y, ux, uy, maxDistance, positions) {
+        let hitIdx = -1;
+        let dist = maxDistance;
+        const radiusSq = HIT_RADIUS ** 2;
 
-        // Precompute contiguous same-color cluster sizes
-        const clusterSize = new Array(state.marbles.length).fill(1);
-        let i = 0;
-        while (i < state.marbles.length) {
-          let j = i;
-          while (
-            j + 1 < state.marbles.length &&
-            state.marbles[j + 1].color === state.marbles[i].color &&
-            (state.marbles[j + 1].dist - state.marbles[j].dist) <= BALL_D + 6
-          ) {
-            j++;
+        for (let i = 0; i < positions.length; i++) {
+          const p = positions[i];
+          const dx = p.x - x;
+          const dy = p.y - y;
+          const centerSq = dx * dx + dy * dy;
+          const proj = dx * ux + dy * uy;
+          if (proj < 0 && centerSq > radiusSq) continue;
+          const perpSq = centerSq - proj * proj;
+          if (perpSq > radiusSq) continue;
+          const entry = Math.max(0, proj - Math.sqrt(radiusSq - perpSq));
+          if (entry <= maxDistance && (hitIdx === -1 || entry < dist)) {
+            dist = entry;
+            hitIdx = i;
           }
-          const len = j - i + 1;
-          for (let k = i; k <= j; k++) clusterSize[k] = len;
-          i = j + 1;
+        }
+        return { hitIdx, dist };
+      }
+
+      function raycastFirstHit(angle, positions) {
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
+        const startX = state.level.frog.x + cos * 36;
+        const startY = state.level.frog.y + sin * 36;
+        const hit = firstMarbleHit(startX, startY, cos, sin, 900, positions);
+        return {
+          ...hit, startX, startY,
+          endX: startX + cos * hit.dist,
+          endY: startY + sin * hit.dist
+        };
+      }
+
+      function shotInsertion(hitIdx, x, y, hitPoint) {
+        const hit = state.marbles[hitIdx];
+        const dot = (x - hitPoint.x) * Math.cos(hitPoint.angle) +
+                    (y - hitPoint.y) * Math.sin(hitPoint.angle);
+        const index = dot >= 0 ? hitIdx + 1 : hitIdx;
+        const desired = dot >= 0 ? hit.dist + BALL_D : Math.max(0, hit.dist - BALL_D);
+        const prev = state.marbles[index - 1];
+        return { index, dist: prev ? Math.max(desired, prev.dist + BALL_D) : desired };
+      }
+
+      function computeAutoAimAngle(positions) {
+        const marbles = state.marbles;
+        const color = state.curColor;
+        // Count the runs on each side so each candidate can score its actual insertion.
+        const fromLeft = new Array(marbles.length).fill(0);
+        const fromRight = new Array(marbles.length).fill(0);
+        for (let i = 0; i < marbles.length; i++) {
+          if (marbles[i].color === color) {
+            fromLeft[i] = 1 + (i > 0 && marbles[i].dist - marbles[i - 1].dist <= MATCH_GAP ? fromLeft[i - 1] : 0);
+          }
+        }
+        for (let i = marbles.length - 1; i >= 0; i--) {
+          if (marbles[i].color === color) {
+            fromRight[i] = 1 + (i + 1 < marbles.length && marbles[i + 1].dist - marbles[i].dist <= MATCH_GAP ? fromRight[i + 1] : 0);
+          }
         }
 
         let bestScore = -Infinity;
         let bestAngle = state.frogAngle;
-        let bestIdx = -1;
+        for (let i = 0; i < marbles.length; i++) {
+          if (marbles[i].dist < 30) continue;
+          const p = positions[i];
+          const angle = Math.atan2(p.y - state.level.frog.y, p.x - state.level.frog.x);
+          const ray = raycastFirstHit(angle, positions);
+          const hit = marbles[ray.hitIdx];
+          if (!hit || hit.dist < 30) continue;
 
-        for (let idx = 0; idx < state.marbles.length; idx++) {
-          const m = state.marbles[idx];
-          if (m.dist < 30) continue; // Wait until marble exits tunnel
-          const p = state.track.getPointAt(m.dist);
-          const ang = Math.atan2(p.y - fy, p.x - fx);
-          const ray = raycastFirstHit(ang);
-
-          // Must actually hit this marble (or a same-color neighbor right next to it)
-          const clearShot = ray.hitIdx === idx || (ray.hitIdx !== -1 && state.marbles[ray.hitIdx].color === m.color);
-          if (!clearShot) continue;
-
-          const isColorMatch = m.color === state.curColor;
-          const progressBonus = (m.dist / state.track.totalLength) * 180; // Favor marbles closer to danger!
-          const powerupBonus = m.powerup ? 90 : 0;
-
-          let score = 0;
-          if (isColorMatch && clusterSize[idx] >= 2) {
-            // Priority 1: Instant 3+ match explosion!
-            score = 10000 + clusterSize[idx] * 220 + progressBonus + powerupBonus;
-          } else if (isColorMatch) {
-            // Priority 2: Build up a 2-match for next shot
-            score = 4000 + progressBonus + powerupBonus;
-          } else {
-            // Priority 3: Fallback visible marble
-            score = 500 + progressBonus;
-          }
-
+          const { index, dist } = shotInsertion(ray.hitIdx, ray.endX, ray.endY, positions[ray.hitIdx]);
+          const left = marbles[index - 1];
+          const right = marbles[index];
+          const count = (left && dist - left.dist <= MATCH_GAP ? fromLeft[index - 1] : 0) +
+                        (right && right.dist - dist <= MATCH_GAP ? fromRight[index] : 0);
+          const progressBonus = hit.dist / state.track.totalLength * 180;
+          const powerupBonus = hit.color === color && hit.powerup ? 90 : 0;
+          const score = (count >= 2 ? 10000 + count * 220 : count === 1 ? 4000 : 500) +
+                        progressBonus + powerupBonus;
           if (score > bestScore) {
             bestScore = score;
-            bestAngle = ang;
-            bestIdx = ray.hitIdx !== -1 ? ray.hitIdx : idx;
+            bestAngle = angle;
           }
         }
-
-        state.autoTargetIdx = bestIdx;
         return bestAngle;
       }
 
@@ -2281,9 +2283,7 @@
         state.reverseTimer = 0;
         state.laserTimer = 0;
         state.frogRecoil = 0;
-        state.isAiming = false;
-        state.aimCancelled = false;
-        state.pointerDownOnFrog = false;
+        clearPointer();
 
         state.marbles.push({
           color: Math.floor(Math.random() * levelObj.colors),
@@ -2292,7 +2292,7 @@
           powerupLife: 0,
           offsetX: 0,
           offsetY: 0,
-          rollingBack: false
+          rollbackCombo: 0
         });
 
         state.curColor = Math.floor(Math.random() * levelObj.colors);
@@ -2357,7 +2357,7 @@
         if (label) spawnPopup(x, y, label, '#fde047', 23);
       }
 
-      function checkAndPopAt(index, isChainCombo = false) {
+      function checkAndPopAt(index, previousCombo = 0) {
         if (index < 0 || index >= state.marbles.length) return false;
         const targetColor = state.marbles[index].color;
 
@@ -2365,20 +2365,21 @@
         while (left > 0) {
           const prev = state.marbles[left - 1];
           const cur = state.marbles[left];
-          if (prev.color === targetColor && (cur.dist - prev.dist) <= BALL_D + 6) left--;
+          if (prev.color === targetColor && (cur.dist - prev.dist) <= MATCH_GAP) left--;
           else break;
         }
         let right = index;
         while (right < state.marbles.length - 1) {
           const cur = state.marbles[right];
           const next = state.marbles[right + 1];
-          if (next.color === targetColor && (next.dist - cur.dist) <= BALL_D + 6) right++;
+          if (next.color === targetColor && (next.dist - cur.dist) <= MATCH_GAP) right++;
           else break;
         }
 
         const count = right - left + 1;
         if (count >= 3) {
-          state.currentCombo = isChainCombo ? state.currentCombo + 1 : 1;
+          state.currentCombo = previousCombo + 1;
+          const seamDist = state.marbles[left].dist;
           if (state.currentCombo > state.maxCombo) state.maxCombo = state.currentCombo;
 
           const triggeredPowerups = [];
@@ -2408,61 +2409,38 @@
 
           triggeredPowerups.forEach(pw => activatePowerup(pw.type, pw.x, pw.y));
 
-          if (left > 0 && left < state.marbles.length) {
-            const backMarble = state.marbles[left - 1];
-            const frontMarble = state.marbles[left];
-            if (backMarble.color === frontMarble.color) {
-              frontMarble.rollingBack = true;
-            }
+          // Powerups can remove more marbles and shift the original splice index.
+          const seam = state.marbles.findIndex(m => m.dist >= seamDist);
+          if (seam > 0 && state.marbles[seam - 1].color === state.marbles[seam].color) {
+            state.marbles[seam].rollbackCombo = state.currentCombo;
           }
 
           ensureValidShooterColors();
           return true;
-        } else {
-          if (!isChainCombo) state.currentCombo = 0;
-          return false;
         }
+        return false;
       }
 
-      function insertShotMarble(shot, hitIdx) {
-        const hitMarble = state.marbles[hitIdx];
-        const hitPt = state.track.getPointAt(hitMarble.dist);
-        const tx = Math.cos(hitPt.angle);
-        const ty = Math.sin(hitPt.angle);
-        const dx = shot.x - hitPt.x;
-        const dy = shot.y - hitPt.y;
-        const inFront = (dx * tx + dy * ty) >= 0;
-
-        const insertIdx = inFront ? hitIdx + 1 : hitIdx;
-        const newDist = inFront ? hitMarble.dist + BALL_D : Math.max(0, hitMarble.dist - BALL_D);
-
-        const newPt = state.track.getPointAt(newDist);
-        const newMarble = {
+      function insertShotMarble(shot, hitIdx, hitPoint) {
+        const { index, dist } = shotInsertion(hitIdx, shot.x, shot.y, hitPoint);
+        const p = state.track.getPointAt(dist);
+        state.marbles.splice(index, 0, {
           color: shot.color,
-          dist: newDist,
+          dist,
           powerup: null,
           powerupLife: 0,
-          offsetX: shot.x - newPt.x,
-          offsetY: shot.y - newPt.y,
-          rollingBack: false
-        };
+          offsetX: shot.x - p.x,
+          offsetY: shot.y - p.y,
+          rollbackCombo: 0
+        });
 
-        state.marbles.splice(insertIdx, 0, newMarble);
-
-        for (let i = insertIdx; i < state.marbles.length - 1; i++) {
-          if (state.marbles[i + 1].dist < state.marbles[i].dist + BALL_D) {
-            state.marbles[i + 1].dist = state.marbles[i].dist + BALL_D;
-          }
-        }
-        if (insertIdx > 0 && state.marbles[insertIdx].dist < state.marbles[insertIdx - 1].dist + BALL_D) {
-          const shift = (state.marbles[insertIdx - 1].dist + BALL_D) - state.marbles[insertIdx].dist;
-          for (let i = insertIdx; i < state.marbles.length; i++) {
-            state.marbles[i].dist += shift;
-          }
+        for (let i = index; i < state.marbles.length - 1; i++) {
+          const next = state.marbles[i + 1];
+          next.dist = Math.max(next.dist, state.marbles[i].dist + BALL_D);
         }
 
         sfx.playInsert();
-        checkAndPopAt(insertIdx, false);
+        checkAndPopAt(index);
       }
 
       // ==========================================
@@ -2533,22 +2511,6 @@
         if (state.reverseTimer > 0) state.reverseTimer = Math.max(0, state.reverseTimer - dt);
         if (state.laserTimer > 0) state.laserTimer = Math.max(0, state.laserTimer - dt);
 
-        // Aiming Logic: Auto-Aim vs Manual
-        if (state.autoAim && !state.isAiming) {
-          const targetAng = computeAutoAimAngle();
-          // Smooth shortest-arc angular tracking
-          let diff = targetAng - state.frogAngle;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-          state.frogAngle += diff * Math.min(1, dt * 16);
-        } else {
-          const pdx = state.pointer.x - state.level.frog.x;
-          const pdy = state.pointer.y - state.level.frog.y;
-          if (Math.hypot(pdx, pdy) > 10) {
-            state.frogAngle = Math.atan2(pdy, pdx);
-          }
-        }
-
         for (let i = 0; i < state.marbles.length; i++) {
           const m = state.marbles[i];
           m.offsetX *= Math.pow(0.0005, dt);
@@ -2604,7 +2566,7 @@
               powerupLife: 0,
               offsetX: 0,
               offsetY: 0,
-              rollingBack: false
+              rollbackCombo: 0
             });
             if (state.introRemaining > 0) state.introRemaining--;
           }
@@ -2617,10 +2579,13 @@
               const gap = state.marbles[i + 1].dist - state.marbles[i].dist;
               if (gap < BALL_D) {
                 state.marbles[i + 1].dist = state.marbles[i].dist + BALL_D;
-                if (state.marbles[i + 1].rollingBack) {
-                  state.marbles[i + 1].rollingBack = false;
+                const next = state.marbles[i + 1];
+                if (next.rollbackCombo) {
+                  const combo = next.rollbackCombo;
+                  next.rollbackCombo = 0;
+                  if (next.color !== state.marbles[i].color) continue;
                   sfx.playRollbackClack();
-                  checkAndPopAt(i + 1, true);
+                  checkAndPopAt(i + 1, combo);
                   break;
                 }
               }
@@ -2638,10 +2603,10 @@
 
           for (let i = 1; i < state.marbles.length; i++) {
             const m = state.marbles[i];
-            if (m.rollingBack) {
+            if (m.rollbackCombo) {
               const prev = state.marbles[i - 1];
               if (prev.color !== m.color) {
-                m.rollingBack = false;
+                m.rollbackCombo = 0;
                 continue;
               }
               let segEnd = i;
@@ -2653,60 +2618,52 @@
               for (let k = i; k <= segEnd; k++) state.marbles[k].dist -= move;
               if (m.dist - prev.dist <= BALL_D + 0.5) {
                 m.dist = prev.dist + BALL_D;
-                m.rollingBack = false;
+                const combo = m.rollbackCombo;
+                m.rollbackCombo = 0;
                 for (let k = i; k < segEnd; k++) state.marbles[k + 1].dist = state.marbles[k].dist + BALL_D;
                 sfx.playRollbackClack();
-                checkAndPopAt(i, true);
+                checkAndPopAt(i, combo);
                 break;
               }
             }
           }
         }
 
-        const subSteps = 4;
-        const subDt = dt / subSteps;
-        for (let s = state.shots.length - 1; s >= 0; s--) {
-          const shot = state.shots[s];
-          let removed = false;
+        let positions = state.shots.length ? marblePositions() : null;
+        // Resolve shots in launch order when several reach the chain in one frame.
+        for (let i = 0; i < state.shots.length;) {
+          const shot = state.shots[i];
+          const ux = shot.vx / SHOOT_SPEED;
+          const uy = shot.vy / SHOOT_SPEED;
+          const travel = SHOOT_SPEED * dt;
+          const hit = firstMarbleHit(shot.x, shot.y, ux, uy, travel, positions);
 
-          for (let step = 0; step < subSteps; step++) {
-            shot.x += shot.vx * subDt;
-            shot.y += shot.vy * subDt;
-
-            if (shot.x < -55 || shot.x > LOGICAL_W + 55 || shot.y < -55 || shot.y > LOGICAL_H + 55) {
-              state.shots.splice(s, 1);
-              removed = true;
-              break;
-            }
-
-            if (state.coin && Math.hypot(shot.x - state.coin.x, shot.y - state.coin.y) < BALL_R + state.coin.r) {
+          if (state.coin) {
+            const coin = state.coin;
+            const dx = coin.x - shot.x;
+            const dy = coin.y - shot.y;
+            const along = Math.max(0, Math.min(hit.dist, dx * ux + dy * uy));
+            if (Math.hypot(dx - along * ux, dy - along * uy) < BALL_R + coin.r) {
               sfx.playCoin();
-              spawnRing(state.coin.x, state.coin.y, '#fde047', 72);
-              spawnParticles(state.coin.x, state.coin.y, '#fde047', 22, 1.2);
-              addScore(500, state.coin.x, state.coin.y - 12, '🪙 金幣 +500!');
+              spawnRing(coin.x, coin.y, '#fde047', 72);
+              spawnParticles(coin.x, coin.y, '#fde047', 22, 1.2);
+              addScore(500, coin.x, coin.y - 12, '🪙 金幣 +500!');
               state.coin = null;
               state.coinTimer = 14 + Math.random() * 6;
             }
-
-            let hitIdx = -1;
-            let bestDist = Infinity;
-            for (let i = 0; i < state.marbles.length; i++) {
-              const p = state.track.getPointAt(state.marbles[i].dist);
-              const d = Math.hypot(shot.x - p.x, shot.y - p.y);
-              if (d < BALL_D * 0.94 && d < bestDist) {
-                bestDist = d;
-                hitIdx = i;
-              }
-            }
-
-            if (hitIdx !== -1) {
-              state.shots.splice(s, 1);
-              insertShotMarble(shot, hitIdx);
-              removed = true;
-              break;
-            }
           }
-          if (removed) continue;
+
+          shot.x += ux * hit.dist;
+          shot.y += uy * hit.dist;
+          if (hit.hitIdx !== -1) {
+            state.shots.splice(i, 1);
+            insertShotMarble(shot, hit.hitIdx, positions[hit.hitIdx]);
+            if (i < state.shots.length) positions = marblePositions();
+          } else if (shot.x < -55 || shot.x > LOGICAL_W + 55 || shot.y < -55 || shot.y > LOGICAL_H + 55) {
+            state.shots.splice(i, 1);
+          } else {
+            i++;
+          }
         }
 
         if (state.zumaReady && state.marbles.length === 0) {
@@ -2717,6 +2674,7 @@
         if (state.marbles.length > 0) {
           const head = state.marbles[state.marbles.length - 1];
           if (head.dist >= state.track.totalLength - 10) {
+            clearPointer();
             state.mode = 'dying';
             sfx.playLose();
             triggerShake(10, 0.4);
@@ -2728,6 +2686,7 @@
       }
 
       function showResult(won) {
+        clearPointer();
         state.mode = won ? 'won' : 'lost';
         state.isAiming = false;
         state.displayScore = state.score;
@@ -3001,7 +2960,9 @@
           return;
         }
 
-        const aim = raycastFirstHit(state.frogAngle);
+        const positions = marblePositions();
+        if (state.autoAim) state.frogAngle = computeAutoAimAngle(positions);
+        const aim = raycastFirstHit(state.frogAngle, positions);
         const col = PALETTE[state.curColor];
         const strong = state.autoAim || state.isAiming || state.laserTimer > 0;
         const maxDrawDist = strong ? aim.dist : Math.min(aim.dist, 340);
@@ -3036,7 +2997,7 @@
         if (aim.hitIdx !== -1) {
           const targetM = state.marbles[aim.hitIdx];
           if (targetM) {
-            const tp = state.track.getPointAt(targetM.dist);
+            const tp = positions[aim.hitIdx];
             const pulse = 1 + Math.sin(state.time * 10) * 0.08;
             ctx.globalAlpha = strong ? 0.9 : 0.4;
             ctx.beginPath();
@@ -3275,7 +3236,7 @@
       }
 
       function swapMarbles() {
-        if (state.mode !== 'playing') return;
+        if (state.mode !== 'playing' || document.hidden) return;
         sfx.unlock();
         sfx.playSwap();
         const tmp = state.curColor;
@@ -3284,13 +3245,13 @@
       }
 
       function fireShot() {
-        if (state.mode !== 'playing') return;
+        if (state.mode !== 'playing' || document.hidden) return;
         sfx.unlock();
         if (state.shots.length >= 2) return;
 
         // If Auto-Aim is active and user isn't manually dragging, snap exact locked angle before firing!
         if (state.autoAim && !state.isAiming) {
-          state.frogAngle = computeAutoAimAngle();
+          state.frogAngle = computeAutoAimAngle(marblePositions());
         }
 
         const fx = state.level.frog.x;
@@ -3316,12 +3277,14 @@
       function togglePause() {
         if (state.mode === 'playing') {
           state.mode = 'paused';
-          state.isAiming = false;
+          clearPointer();
           pauseOverlay.classList.remove('hidden');
           pauseSvg.innerHTML = SVG_PLAY;
           pauseLabel.textContent = '繼續';
           syncAutoAimUI();
-        } else if (state.mode === 'paused') {
+          if (!document.hidden) render();
+        } else if (state.mode === 'paused' && !document.hidden) {
+          sfx.unlock();
           state.mode = 'playing';
           pauseOverlay.classList.add('hidden');
           pauseSvg.innerHTML = SVG_PAUSE;
@@ -3333,7 +3296,7 @@
 
       function openMenu() {
         state.mode = 'menu';
-        state.isAiming = false;
+        clearPointer();
         pauseOverlay.classList.add('hidden');
         resultOverlay.classList.add('hidden');
         renderDiffGrid();
@@ -3348,116 +3311,126 @@
         loadLevelObject(generateLevel(archIdx, state.selectedDiff, state.durationMins), false);
       }
 
+      function claimPointer(e) {
+        if (state.mode !== 'playing' || document.hidden || e.button !== 0 ||
+            e.isPrimary === false || state.activePointerId !== null) return false;
+        state.activePointerId = e.pointerId;
+        state.activePointerTarget = e.currentTarget;
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+        return true;
+      }
+
+      function ownsPointer(e) {
+        return e.pointerId === state.activePointerId && e.currentTarget === state.activePointerTarget;
+      }
+
+      function clearPointer() {
+        const { activePointerId, activePointerTarget } = state;
+        state.activePointerId = null;
+        state.activePointerTarget = null;
+        state.isAiming = false;
+        state.aimCancelled = false;
+        state.pointerDownOnFrog = false;
+        if (activePointerTarget) {
+          try { activePointerTarget.releasePointerCapture(activePointerId); } catch (err) {}
+        }
+      }
+
+      function cancelPointer(e) {
+        if (ownsPointer(e)) clearPointer();
+      }
+
       canvas.addEventListener('pointerdown', (e) => {
-        sfx.unlock();
-        if (state.mode !== 'playing') return;
-        if (e.button === 2) {
-          if (state.isAiming) {
-            state.isAiming = false;
-            state.aimCancelled = false;
+        if (state.mode !== 'playing' || document.hidden) return;
+        if (e.button === 2 && e.pointerType === 'mouse') {
+          if (state.activePointerTarget === canvas && state.isAiming) {
+            clearPointer();
             sfx.playCancel();
-          } else {
+          } else if (state.activePointerId === null) {
             swapMarbles();
           }
           return;
         }
+        if (!claimPointer(e)) return;
+        sfx.unlock();
+
         const pt = screenToLogical(e.clientX, e.clientY);
-        state.pointer = pt;
-        state.activePointerId = e.pointerId;
-        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-
-        const distToFrog = Math.hypot(pt.x - state.level.frog.x, pt.y - state.level.frog.y);
-        if (distToFrog <= FROG_R) {
-          state.pointerDownOnFrog = true;
-          state.isAiming = false;
-          state.aimCancelled = false;
-          return;
-        }
-
-        state.pointerDownOnFrog = false;
-        if (state.autoAim) {
-          // In Auto-Aim mode, releasing fires right at the locked target (no manual drag required!)
-          state.isAiming = false;
-          state.aimCancelled = false;
-        } else {
+        const frog = state.level.frog;
+        state.pointerDownOnFrog = Math.hypot(pt.x - frog.x, pt.y - frog.y) <= FROG_R;
+        if (!state.autoAim && !state.pointerDownOnFrog) {
           state.isAiming = true;
-          state.aimCancelled = false;
-          state.frogAngle = Math.atan2(pt.y - state.level.frog.y, pt.x - state.level.frog.x);
+          state.frogAngle = Math.atan2(pt.y - frog.y, pt.x - frog.x);
         }
       });
 
       canvas.addEventListener('pointermove', (e) => {
-        if (state.mode !== 'playing') return;
-        const pt = screenToLogical(e.clientX, e.clientY);
-        state.pointer = pt;
+        if (state.mode !== 'playing' || state.autoAim) return;
+        const dragging = ownsPointer(e) && state.isAiming;
+        const hovering = e.pointerType === 'mouse' && state.activePointerId === null && e.buttons === 0;
+        if (!dragging && !hovering) return;
 
-        if (!state.autoAim && state.isAiming && e.pointerId === state.activePointerId) {
-          const distToFrog = Math.hypot(pt.x - state.level.frog.x, pt.y - state.level.frog.y);
-          state.aimCancelled = distToFrog <= FROG_R - 4;
-          if (!state.aimCancelled) {
-            state.frogAngle = Math.atan2(pt.y - state.level.frog.y, pt.x - state.level.frog.x);
-          }
-        }
+        const pt = screenToLogical(e.clientX, e.clientY);
+        const dx = pt.x - state.level.frog.x;
+        const dy = pt.y - state.level.frog.y;
+        const dist = Math.hypot(dx, dy);
+        if (dragging) state.aimCancelled = dist <= FROG_R - 4;
+        if (!state.aimCancelled && dist > 10) state.frogAngle = Math.atan2(dy, dx);
       });
 
       canvas.addEventListener('pointerup', (e) => {
-        if (state.mode !== 'playing') return;
-        if (e.button === 2) return;
-        try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+        if (!ownsPointer(e) || e.button !== 0) return;
+        const { pointerDownOnFrog, isAiming } = state;
+        clearPointer();
+        if (state.mode !== 'playing' || document.hidden) return;
 
         const pt = screenToLogical(e.clientX, e.clientY);
-        state.pointer = pt;
-
-        if (state.pointerDownOnFrog) {
-          state.pointerDownOnFrog = false;
-          const distToFrog = Math.hypot(pt.x - state.level.frog.x, pt.y - state.level.frog.y);
-          if (distToFrog <= FROG_R + 12) swapMarbles();
-          return;
-        }
-
-        if (state.autoAim) {
-          // Release anywhere on stage fires straight at the auto-locked target!
+        const dx = pt.x - state.level.frog.x;
+        const dy = pt.y - state.level.frog.y;
+        const dist = Math.hypot(dx, dy);
+        if (pointerDownOnFrog) {
+          if (dist <= FROG_R + 12) swapMarbles();
+        } else if (state.autoAim) {
           fireShot();
-          return;
-        }
-
-        if (state.isAiming) {
-          state.isAiming = false;
-          const distToFrog = Math.hypot(pt.x - state.level.frog.x, pt.y - state.level.frog.y);
-          if (state.aimCancelled || distToFrog <= FROG_R - 4) {
-            state.aimCancelled = false;
+        } else if (isAiming) {
+          if (dist <= FROG_R - 4) {
             sfx.playCancel();
-            return;
+          } else {
+            state.frogAngle = Math.atan2(dy, dx);
+            fireShot();
           }
-          state.frogAngle = Math.atan2(pt.y - state.level.frog.y, pt.x - state.level.frog.x);
-          fireShot();
         }
       });
 
-      canvas.addEventListener('pointercancel', () => {
-        state.isAiming = false;
-        state.aimCancelled = false;
-        state.pointerDownOnFrog = false;
-      });
-
+      for (const target of [canvas, thumbFireBtn, thumbSwapBtn]) {
+        target.addEventListener('pointercancel', cancelPointer);
+        target.addEventListener('lostpointercapture', cancelPointer);
+      }
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-      // Big Thumb Buttons (fire on pointerup / click for consistency!)
-      thumbFireBtn.addEventListener('pointerup', (e) => {
-        e.stopPropagation();
-        fireShot();
-      });
-      thumbSwapBtn.addEventListener('pointerup', (e) => {
-        e.stopPropagation();
-        swapMarbles();
-      });
+      function wireThumbButton(button, action) {
+        button.addEventListener('pointerdown', (e) => {
+          if (claimPointer(e)) sfx.unlock();
+        });
+        button.addEventListener('pointerup', (e) => {
+          if (!ownsPointer(e) || e.button !== 0) return;
+          const rect = button.getBoundingClientRect();
+          clearPointer();
+          if (e.clientX >= rect.left && e.clientX <= rect.right &&
+              e.clientY >= rect.top && e.clientY <= rect.bottom) action();
+        });
+        button.addEventListener('click', (e) => {
+          if (e.detail === 0 && state.activePointerId === null) action();
+        });
+      }
+      wireThumbButton(thumbFireBtn, fireShot);
+      wireThumbButton(thumbSwapBtn, swapMarbles);
 
       // Auto-Aim toggles (HUD & Menu)
       autoAimHudBtn.addEventListener('click', () => {
         sfx.unlock();
         sfx.playSwap();
+        clearPointer();
         state.autoAim = !state.autoAim;
-        state.isAiming = false;
         syncAutoAimUI();
       });
 
@@ -3485,13 +3458,14 @@
 
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Space') {
-          if (state.mode === 'playing') {
+          if (e.target.closest?.('button, input, select, textarea, [contenteditable]')) return;
+          if (state.mode === 'playing' && !e.repeat && state.activePointerId === null) {
             e.preventDefault();
             if (state.autoAim) fireShot();
             else swapMarbles();
           }
         } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
-          if (state.mode === 'playing' || state.mode === 'paused') togglePause();
+          if (!e.repeat && (state.mode === 'playing' || state.mode === 'paused')) togglePause();
         } else if (e.key === 'm' || e.key === 'M') {
           muteBtn.click();
         }
@@ -3559,14 +3533,39 @@
       }
 
       function loop(now) {
-        const dt = Math.min(0.05, (now - state.lastFrame) / 1000);
+        state.rafId = null;
+        if (document.hidden) return;
+        const dt = Math.max(0, Math.min(0.05, (now - state.lastFrame) / 1000));
         state.lastFrame = now;
-        update(dt);
-        render();
+        if (state.mode !== 'paused') {
+          update(dt);
+          render();
+        }
         state.rafId = requestAnimationFrame(loop);
       }
 
-      window.addEventListener('resize', resizeCanvas);
+      function startLoop() {
+        if (state.rafId !== null || document.hidden || !state.level) return;
+        state.lastFrame = performance.now();
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      function pauseForBackground() {
+        if (state.mode === 'playing') togglePause();
+        if (state.rafId !== null) cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+
+      window.addEventListener('resize', () => {
+        clearPointer();
+        resizeCanvas();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pauseForBackground();
+        else startLoop();
+      });
+      window.addEventListener('pagehide', pauseForBackground);
+      window.addEventListener('pageshow', startLoop);
 
       window.onload = () => {
         const previewLv = generateLevel(0, state.selectedDiff, state.durationMins);
@@ -3579,9 +3578,7 @@
         syncAutoAimUI();
         updateHUD();
         resizeCanvas();
-        state.lastFrame = performance.now();
-        if (state.rafId) cancelAnimationFrame(state.rafId);
-        state.rafId = requestAnimationFrame(loop);
+        startLoop();
       };
     })();
   </script>
